@@ -6,6 +6,7 @@ import type { ClozeTest } from "@/lib/types";
 function ClozeTestContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const grade = searchParams.get("grade") ?? "";
   const lesson = searchParams.get("lesson") ?? "";
   const part = searchParams.get("part") ?? "";
 
@@ -19,7 +20,7 @@ function ClozeTestContent() {
       .then((r) => r.json() as Promise<ClozeTest[]>)
       .then((data) => {
         const filtered = data
-          .filter((d) => d.lesson === lesson && d.part === part)
+          .filter((d) => d.grade === grade && d.lesson === lesson && d.part === part)
           .sort((a, b) => a.display_order - b.display_order);
         setQuestions(filtered);
         // Initialize answers: for each question, one blank per "___" occurrence
@@ -32,7 +33,7 @@ function ClozeTestContent() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [lesson, part]);
+  }, [grade, lesson, part]);
 
   function handleAnswerChange(qId: number, blankIndex: number, value: string) {
     setAnswers((prev) => {
@@ -140,7 +141,7 @@ function ClozeTestContent() {
           ← ホームに戻る
         </button>
         <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--app-accent)", margin: 0 }}>
-          {lesson} – {part}
+          {grade} – {lesson} – {part}
         </h2>
         <p style={{ color: "var(--muted-foreground)", fontSize: "0.85rem", marginTop: "0.25rem" }}>
           {questions.length} 問
